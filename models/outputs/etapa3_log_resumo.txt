@@ -1,5 +1,0 @@
-cultura   config  n_sementes  RMSE_media  RMSE_desvio  MAE_media  MAE_desvio  MAPE_media  MAPE_desvio  RMSE_ensemble  desvio_delta_prev_medio  inclinacao_media  inclinacao_desvio  epocas_media  tempo_treino_medio_s  sementes_menor_SARIMAX  sementes_menor_ingenuo
-  arroz direta_b          10       0.607        0.493      0.516       0.433       0.937        0.787          0.208                    0.023             0.064              0.043          20.4                 22.69                       6                       7
-  trigo direta_c          10      27.044        5.744     21.708       5.107       2.002        0.472         26.987                    0.461            -0.339              0.338          44.7                126.37                       1                       2
-
-Arquivos da etapa 3 gravados em C:\Users\Bruno Origem Noronha\OneDrive\Área de Trabalho\TCC\models\outputs

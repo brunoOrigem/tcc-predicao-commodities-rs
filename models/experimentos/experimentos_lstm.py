@@ -9,12 +9,13 @@ MinMaxScaler ajustado só no treino, Adam(0,001), MSE, 200 épocas, lote 32, val
 EarlyStopping(patience=15, restore_best_weights=True), previsão recursiva com atualizar_derivadas);
 cada configuração muda apenas o que está descrito em CONFIGS.
 
-Resultados gravados após cada treino em models/outputs/etapa<N>_parcial_<cultura>.csv (métricas) e
-etapa<N>_trajetorias_parcial_<cultura>.csv (previsões diárias). Combinações já gravadas são puladas.
+Resultados gravados após cada treino em models/outputs/experimentos/etapa<N>/etapa<N>_parcial_<cultura>.csv
+(métricas) e etapa<N>_trajetorias_parcial_<cultura>.csv (previsões diárias). Combinações já gravadas — nos
+parciais ou no consolidado etapa<N>_sementes.csv — são puladas.
 
-Uso:
-    python models/experimentos_lstm.py --validar --cultura arroz
-    python models/experimentos_lstm.py --etapa 1 --cultura trigo [--configs B C] [--sementes 42 1 2]
+Uso (na pasta do TCC):
+    python models/experimentos/experimentos_lstm.py --validar --cultura arroz
+    python models/experimentos/experimentos_lstm.py --etapa 1 --cultura trigo [--configs B C] [--sementes 42 1 2]
 """
 import argparse
 import gc
@@ -39,9 +40,10 @@ from tensorflow.keras import layers
 # --------------------------------------------------------------------------- #
 # Configuração geral
 # --------------------------------------------------------------------------- #
-BASE = Path(__file__).resolve().parent.parent
+BASE = Path(__file__).resolve().parents[2]
 PROC = BASE / "data" / "processed"
-SAIDA = BASE / "models" / "outputs"
+SAIDA = BASE / "models" / "outputs"                 # resultados oficiais (somente leitura)
+PASTA_EXP = SAIDA / "experimentos"                 # saídas dos experimentos: etapa1/, etapa2/, etapa3/
 
 FIM_TREINO = pd.Timestamp("2026-01-31")
 HORIZONTE, LOOKBACK = 30, 30
@@ -254,14 +256,27 @@ def metricas(real, prev, P_T):
 
 
 def arquivos(etapa, cultura):
-    return SAIDA / f"etapa{etapa}_parcial_{cultura}.csv", SAIDA / f"etapa{etapa}_trajetorias_parcial_{cultura}.csv"
+    pasta = PASTA_EXP / f"etapa{etapa}"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta / f"etapa{etapa}_parcial_{cultura}.csv", pasta / f"etapa{etapa}_trajetorias_parcial_{cultura}.csv"
+
+
+def resultados(etapa, cultura):
+    """Resultados já gravados: consolidado (etapa<N>_sementes.csv) + parciais, sem duplicatas."""
+    partes = []
+    consolidado = PASTA_EXP / f"etapa{etapa}" / f"etapa{etapa}_sementes.csv"
+    if consolidado.exists():
+        partes.append(pd.read_csv(consolidado).query("cultura == @cultura"))
+    arq, _ = arquivos(etapa, cultura)
+    if arq.exists():
+        partes.append(pd.read_csv(arq))
+    if not partes:
+        return pd.DataFrame(columns=["config", "semente", "RMSE"])
+    return pd.concat(partes, ignore_index=True).drop_duplicates(["config", "semente"])
 
 
 def ja_feitos(etapa, cultura):
-    arq, _ = arquivos(etapa, cultura)
-    if not arq.exists():
-        return set()
-    m = pd.read_csv(arq)
+    m = resultados(etapa, cultura)
     return set(zip(m["config"], m["semente"]))
 
 
@@ -312,8 +327,7 @@ def melhor_config_etapa2(cultura):
     cand = []
     base = pd.read_csv(SAIDA / "metricas_lstm_sementes.csv").query("cultura == @cultura and semente in @SEMENTES_5")
     cand.append(("A", base["RMSE"].mean()))
-    arq, _ = arquivos(2, cultura)
-    e2 = pd.read_csv(arq).drop_duplicates(["config", "semente"])
+    e2 = resultados(2, cultura)
     for cfg, g in e2.groupby("config"):
         if len(g) == len(SEMENTES_5):
             cand.append((cfg, g["RMSE"].mean()))

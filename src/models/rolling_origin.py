@@ -7,7 +7,7 @@ até T e preveem os 30 dias seguintes em horizonte fechado (sem ver nenhum preç
 - SARIMAX(1,1,1)(1,0,1)[7] + exógenas          — arroz: precipitação do dia; trigo: paridade de importação (lag 7)
 - LSTM(64) em diferenças, recursiva, 5 sementes — mesma especificação de lstm_<cultura>.ipynb
 
-Saídas (em models/outputs/):
+Saídas (em models/outputs/experimentos/rolling_origin/):
 - rolling_origin_previsoes.csv : uma linha por cultura, origem, modelo, semente e dia (real e previsto)
 - rolling_origin_execucoes.csv : uma linha por ajuste (tempo, épocas, convergência)
 
@@ -42,8 +42,10 @@ tf.config.experimental.enable_op_determinism()
 BASE_DIR = Path(__file__).resolve().parents[2]
 PROC = BASE_DIR / "data" / "processed"
 SAIDA = BASE_DIR / "models" / "outputs"
-ARQ_PREV = SAIDA / "rolling_origin_previsoes.csv"
-ARQ_EXEC = SAIDA / "rolling_origin_execucoes.csv"
+ROLLING = SAIDA / "experimentos" / "rolling_origin"
+ROLLING.mkdir(parents=True, exist_ok=True)
+ARQ_PREV = ROLLING / "rolling_origin_previsoes.csv"
+ARQ_EXEC = ROLLING / "rolling_origin_execucoes.csv"
 
 # A última origem é a do teste oficial e vem primeiro, para validar a reprodução logo no início
 ORIGENS = ["2026-01-31", "2025-03-31", "2025-05-31", "2025-07-31", "2025-09-30", "2025-11-30"]

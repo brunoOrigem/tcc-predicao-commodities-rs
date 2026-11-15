@@ -1,13 +1,14 @@
-"""Resumo, tabelas e gráficos dos experimentos da LSTM (models/experimentos_lstm.py).
+"""Resumo, tabelas e gráficos dos experimentos da LSTM (models/experimentos/experimentos_lstm.py).
 
-Uso:  python models/experimentos_resumo.py --etapa 1   (ou 2, 3)
+Uso (na pasta do TCC):  python models/experimentos/experimentos_resumo.py --etapa 1   (ou 2, 3)
 
-Lê os CSVs parciais de cada cultura e grava, em models/outputs/:
+Lê os resultados de cada etapa (consolidado etapa<N>_sementes.csv + CSVs parciais, se houver) e grava,
+em models/outputs/experimentos/etapa<N>/:
 - etapa<N>_sementes.csv         uma linha por cultura/config/semente
 - etapa<N>_trajetorias.csv      previsões diárias de cada semente
 - etapa<N>_resumo.csv           média ± desvio, ensemble, sementes < SARIMAX e < ingênuo
-- etapa<N>_tabelas.md           tabelas em markdown (por cultura) com SARIMA, SARIMAX e ingênuo
 - etapa<N>_trajetorias_<cultura>.png e etapa<N>_rmse_boxplot.png   (Etapa 3: etapa3_direta_vs_recursiva.png)
+As tabelas em markdown são impressas na tela (o texto final está em relatorio_experimentos_lstm.md).
 """
 import argparse
 import warnings
@@ -23,8 +24,10 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import seaborn as sns
 
-BASE = Path(__file__).resolve().parent.parent
-SAIDA = BASE / "models" / "outputs"
+BASE = Path(__file__).resolve().parents[2]
+SAIDA = BASE / "models" / "outputs"                 # resultados oficiais (somente leitura)
+PASTA_EXP = SAIDA / "experimentos"
+ROLLING = PASTA_EXP / "rolling_origin"
 PROC = BASE / "data" / "processed"
 CULTURAS = {"arroz": "R$/saca", "trigo": "R$/t"}
 FIM_TREINO = pd.Timestamp("2026-01-31")
@@ -72,7 +75,7 @@ def referencias(cultura):
 
 def trajetoria_sarimax(cultura):
     """Previsão do SARIMAX a partir de 31/01/2026 (gravada pelo rolling_origin.py, que reproduz o notebook)."""
-    arq = SAIDA / "rolling_origin_previsoes.csv"
+    arq = ROLLING / "rolling_origin_previsoes.csv"
     if not arq.exists():
         return None
     r = pd.read_csv(arq, parse_dates=["data"]).query("cultura == @cultura and origem == '2026-01-31' and modelo == 'SARIMAX'")
@@ -102,9 +105,14 @@ def config_A_existente(sementes=None):
 
 
 def ler_parciais(etapa):
+    """Consolidado da etapa (se existir) + parciais por cultura (se existirem)."""
+    pasta = PASTA_EXP / f"etapa{etapa}"
     met, traj = [], []
+    if (pasta / f"etapa{etapa}_sementes.csv").exists():
+        met.append(pd.read_csv(pasta / f"etapa{etapa}_sementes.csv"))
+        traj.append(pd.read_csv(pasta / f"etapa{etapa}_trajetorias.csv", parse_dates=["data"]))
     for cultura in CULTURAS:
-        a, b = SAIDA / f"etapa{etapa}_parcial_{cultura}.csv", SAIDA / f"etapa{etapa}_trajetorias_parcial_{cultura}.csv"
+        a, b = pasta / f"etapa{etapa}_parcial_{cultura}.csv", pasta / f"etapa{etapa}_trajetorias_parcial_{cultura}.csv"
         if a.exists():
             met.append(pd.read_csv(a)); traj.append(pd.read_csv(b, parse_dates=["data"]))
     if not met:
@@ -198,7 +206,7 @@ def grafico_trajetorias(traj, met, configs, cultura, arquivo, titulo):
     fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=9, frameon=False)
     fig.suptitle(titulo, fontsize=12)
     plt.tight_layout(rect=(0, 0.06, 1, 0.96))
-    plt.savefig(SAIDA / arquivo, dpi=200)
+    plt.savefig(arquivo, dpi=200)
     plt.close(fig)
 
 
@@ -224,7 +232,7 @@ def grafico_boxplot(met, ordem, arquivo, titulo):
         ax.legend(fontsize=8, loc="upper right")
     fig.suptitle(titulo, fontsize=12)
     plt.tight_layout()
-    plt.savefig(SAIDA / arquivo, dpi=200)
+    plt.savefig(arquivo, dpi=200)
     plt.close(fig)
 
 
@@ -255,7 +263,7 @@ def grafico_direta(traj_dir, traj_rec, rotulos, arquivo):
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(fontsize=8, loc="upper left")
     plt.tight_layout()
-    plt.savefig(SAIDA / arquivo, dpi=200)
+    plt.savefig(arquivo, dpi=200)
     plt.close(fig)
 
 
@@ -265,6 +273,8 @@ def main():
     ap.add_argument("--etapa", type=int, required=True, choices=[1, 2, 3])
     etapa = ap.parse_args().etapa
     met, traj = ler_parciais(etapa)
+    pasta = PASTA_EXP / f"etapa{etapa}"
+    pasta.mkdir(parents=True, exist_ok=True)
 
     if etapa == 1:
         a_met, a_traj = config_A_existente()
@@ -278,24 +288,27 @@ def main():
     else:
         ordem = sorted(met["config"].unique())
 
+    # O consolidado já contém a configuração A reaproveitada: remove a cópia
+    met = met.drop_duplicates(["cultura", "config", "semente"])
+    traj = traj.drop_duplicates(["cultura", "config", "semente", "data"])
     met = met.sort_values(["cultura", "config", "semente"], key=lambda c: c.map({k: i for i, k in enumerate(ordem)}) if c.name == "config" else c)
-    met.to_csv(SAIDA / f"etapa{etapa}_sementes.csv", index=False)
-    traj.to_csv(SAIDA / f"etapa{etapa}_trajetorias.csv", index=False)
+    met.to_csv(pasta / f"etapa{etapa}_sementes.csv", index=False)
+    traj.to_csv(pasta / f"etapa{etapa}_trajetorias.csv", index=False)
     resumo = resumir(met, traj)
     resumo["ordem"] = resumo["config"].map({k: i for i, k in enumerate(ordem)})
     resumo = resumo.sort_values(["cultura", "ordem"]).drop(columns="ordem")
-    resumo.round(4).to_csv(SAIDA / f"etapa{etapa}_resumo.csv", index=False)
+    resumo.round(4).to_csv(pasta / f"etapa{etapa}_resumo.csv", index=False)
 
     titulos = {1: "Etapa 1 — Ablação da arquitetura (10 sementes)", 2: "Etapa 2 — Novas variáveis de entrada (configuração A, 5 sementes)",
                3: "Etapa 3 — Previsão direta dos 30 dias (10 sementes)"}
-    (SAIDA / f"etapa{etapa}_tabelas.md").write_text(tabelas_md(resumo, titulos[etapa]), encoding="utf-8")
+    print(tabelas_md(resumo, titulos[etapa]))
 
     if etapa in (1, 2):
         for cultura in CULTURAS:
             configs = [c for c in ordem if c in met.query("cultura == @cultura")["config"].unique()]
-            grafico_trajetorias(traj, met, configs, cultura, f"etapa{etapa}_trajetorias_{cultura}.png",
+            grafico_trajetorias(traj, met, configs, cultura, pasta / f"etapa{etapa}_trajetorias_{cultura}.png",
                                 f"{titulos[etapa]} — {cultura} — previsão de 30 dias a partir de 31/01/2026")
-        grafico_boxplot(met, ordem, f"etapa{etapa}_rmse_boxplot.png", titulos[etapa])
+        grafico_boxplot(met, ordem, pasta / f"etapa{etapa}_rmse_boxplot.png", titulos[etapa])
     else:
         # Recursiva de referência: mesmo conjunto de variáveis da direta (Etapa 2, 5 sementes) ou A (Etapa 1, 10 sementes)
         rec, rotulos = [], {}
@@ -305,17 +318,13 @@ def main():
                 _, t = config_A_existente()
                 t = t.query("cultura == @cultura")
             else:
-                t = pd.read_csv(SAIDA / "etapa2_trajetorias.csv", parse_dates=["data"]).query("cultura == @cultura and config == @cfg")
+                t = pd.read_csv(PASTA_EXP / "etapa2" / "etapa2_trajetorias.csv", parse_dates=["data"]).query("cultura == @cultura and config == @cfg")
             rec.append(t)
             rotulos[cultura] = (f"{cfg} ({t['semente'].nunique()} sementes)", f"{cfg} ({met.query('cultura == @cultura')['semente'].nunique()} sementes)")
-        grafico_direta(traj, pd.concat(rec), rotulos, "etapa3_direta_vs_recursiva.png")
-        for cultura in CULTURAS:
-            configs = list(met.query("cultura == @cultura")["config"].unique())
-            if configs:
-                grafico_trajetorias(traj, met, configs, cultura, f"etapa3_trajetorias_{cultura}.png", f"{titulos[3]} — {cultura}")
+        grafico_direta(traj, pd.concat(rec), rotulos, pasta / "etapa3_direta_vs_recursiva.png")
 
     print(resumo.round(3).to_string(index=False))
-    print(f"\nArquivos da etapa {etapa} gravados em {SAIDA}")
+    print(f"\nArquivos da etapa {etapa} gravados em {pasta}")
 
 
 if __name__ == "__main__":
