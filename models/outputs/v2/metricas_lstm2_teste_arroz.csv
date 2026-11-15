@@ -1,0 +1,8 @@
+modelo,RMSE,MAE,MAPE
+LSTM ensemble (MIMO),1.662,1.3331,2.4156
+Ingênuo,0.9535,0.804,1.4582
+Tendência 30 dias,0.6251,0.5159,0.9353
+ETS amortecido,0.4873,0.3765,0.6818
+SARIMA,0.4658,0.3538,0.6405
+SARIMAX,0.4655,0.3535,0.64
+"LSTM(64) em diferenças, recursiva — média de 10 sementes",1.1565,0.9794,1.7772
