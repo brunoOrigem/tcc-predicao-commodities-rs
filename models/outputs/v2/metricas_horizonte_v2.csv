@@ -1,0 +1,13 @@
+cultura,modelo,RMSE_ate_7d,RMSE_ate_15d,RMSE_ate_30d
+arroz,LSTM ensemble,0.7951,1.3262,2.5261
+arroz,SARIMA,0.7446,1.3542,2.6502
+arroz,SARIMAX (exógena com 30 dias de atraso),0.7448,1.3544,2.6503
+arroz,ETS amortecido,0.7992,1.4334,2.7768
+arroz,Tendência 30 dias,0.8844,1.6269,3.2159
+arroz,Ingênuo,1.1673,2.0649,3.6774
+trigo,LSTM ensemble,13.6704,20.5789,33.4875
+trigo,SARIMA,14.5518,23.2795,40.2477
+trigo,SARIMAX (exógena com 30 dias de atraso),14.5448,23.2832,40.2621
+trigo,ETS amortecido,14.6994,23.3578,40.4046
+trigo,Tendência 30 dias,14.4067,23.4172,42.6688
+trigo,Ingênuo,15.5515,25.2502,43.2032
