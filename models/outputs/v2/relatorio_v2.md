@@ -149,3 +149,38 @@ Intervalo de 80% da previsão oficial: quantis dos erros do backtest de 2025, cu
 semente), `oficial_<cultura>.csv` e `oficial_estatisticos_<cultura>.csv` (fev/2026), `metricas_backtest_v2.csv`, `metricas_horizonte_v2.csv`,
 `diebold_mariano_v2.csv`, `metricas_fev2026_v2.csv`, `dispersao_sementes_v2.csv`, `v2_arroz.png`, `v2_trigo.png` e as saídas originais dos
 notebooks (`lstm2_*`, `metricas_lstm2_*`, `previsoes_lstm2_*`).
+
+---
+
+## 8. Opcional — backtest de 2024 (modelo treinado até 31/01/2024)
+
+Mesmo protocolo, modelos e hiperparâmetros, com o corte em **31/01/2024** e 48 origens semanais de **01/02/2024 a 26/12/2024**
+(`backtest_2024_v2.py`; saídas em `bt2024/`). 2024 inclui as enchentes no RS (maio), um choque de preços diferente da queda de 2025.
+
+| Modelo | Arroz RMSE | RMSE médio por origem | Origens < ingênuo | Trigo RMSE | RMSE médio por origem | Origens < ingênuo |
+|---|---|---|---|---|---|---|
+| **LSTM v2 ensemble (10 sementes)** | **4,35** | **3,30** | 56% | **30,11** | **26,73** | 56% |
+| SARIMA | 4,83 | 3,58 | 60% | 39,37 | 32,87 | 52% |
+| SARIMAX (exógena com 30 dias de atraso) | 4,83 | 3,58 | 60% | 39,36 | 32,86 | 52% |
+| ETS amortecido | 5,05 | 3,84 | 60% | 37,72 | 32,69 | 54% |
+| Tendência 30 dias | 6,03 | 4,74 | 48% | 41,40 | 35,99 | 38% |
+| Ingênuo | 5,14 | 3,86 | — | 41,09 | 33,93 | — |
+
+| Modelo | Arroz até 7 d | até 15 d | até 30 d | Trigo até 7 d | até 15 d | até 30 d |
+|---|---|---|---|---|---|---|
+| LSTM v2 ensemble (10 sementes) | **1,42** | **2,56** | **4,35** | **20,62** | **23,63** | **30,11** |
+| SARIMA | 1,55 | 2,85 | 4,83 | 21,37 | 26,46 | 39,37 |
+| ETS amortecido | 1,54 | 2,87 | 5,05 | 20,95 | 25,65 | 37,72 |
+| Ingênuo | 1,66 | 3,09 | 5,14 | 21,30 | 26,97 | 41,09 |
+
+Diebold-Mariano (LSTM contra cada modelo, mesma especificação da seção 3): a LSTM tem perda média menor em todas as comparações, mas só é
+significativa a 5% contra o **ETS no trigo** (p = 0,027). Contra o SARIMA, p = 0,158 (arroz) e 0,068 (trigo); contra o ingênuo, p = 0,270
+(arroz) e 0,089 (trigo). Arquivos: `bt2024/metricas_backtest_2024.csv`, `metricas_horizonte_2024.csv`, `diebold_mariano_2024.csv` e
+`bt2024_rmse_horizonte.png`. Tempo: LSTM arroz 2,8 min, LSTM trigo 2,3 min, SARIMA/SARIMAX 0,5 min.
+
+**Leitura.** O resultado de 2025 **se mantém em 2024**: a LSTM v2 tem o menor RMSE nas duas culturas e em todos os horizontes, com vantagem
+maior no trigo (−24% contra o SARIMA, contra −17% em 2025) do que no arroz (−10%, contra −5%). Como em 2025, a vantagem vem de erros menores
+nas origens difíceis, não de vencer mais vezes (a LSTM supera o ingênuo em 56% das origens, perto do SARIMA), e a significância estatística
+continua fraca com 48 origens sobrepostas. A conclusão mais defensável para a monografia é: **a LSTM v2 é consistentemente a de menor erro
+médio nos dois anos e nas duas culturas, com evidência estatística sugestiva (p entre 0,03 e 0,16 contra os estatísticos), mas não
+conclusiva a 5%; no arroz, em particular, ela é equivalente ao SARIMA.**

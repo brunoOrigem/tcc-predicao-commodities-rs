@@ -1,0 +1,3 @@
+cultura,modelo,convergiu_bt,convergiu_oficial,segundos,segundos_backtest,parametros_bt
+trigo,SARIMA,True,,4.7,4.7,ar.L1 = -0.9515; ma.L1 = 0.9375; ar.S.L7 = 0.5862; ma.S.L7 = -0.4651; sigma2 = 58.1678
+trigo,SARIMAX (exógena com 30 dias de atraso),True,,7.9,7.9,paridade_lag_30 = 0.0010; ar.L1 = -0.9517; ma.L1 = 0.9377; ar.S.L7 = 0.5856; ma.S.L7 = -0.4646; sigma2 = 58.1650

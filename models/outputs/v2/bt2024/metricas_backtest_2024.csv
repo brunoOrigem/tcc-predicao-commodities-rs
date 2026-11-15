@@ -1,0 +1,13 @@
+cultura,modelo,RMSE,MAE,MAPE,RMSE_medio_por_origem,pct_origens_melhor_que_ingenuo,n_origens
+arroz,LSTM ensemble,4.3445,2.7848,2.536,3.2983,56.25,48
+arroz,SARIMA,4.8326,3.0313,2.7765,3.5778,60.4167,48
+arroz,SARIMAX (exógena com 30 dias de atraso),4.8315,3.0308,2.7761,3.5773,60.4167,48
+arroz,ETS amortecido,5.0493,3.2511,2.9898,3.8393,60.4167,48
+arroz,Tendência 30 dias,6.0263,3.9938,3.7072,4.7393,47.9167,48
+arroz,Ingênuo,5.1387,3.2639,3.0015,3.8569,,48
+trigo,LSTM ensemble,30.112,22.8931,1.7435,26.7293,56.25,48
+trigo,SARIMA,39.368,27.5548,2.0795,32.8647,52.0833,48
+trigo,SARIMAX (exógena com 30 dias de atraso),39.3567,27.5502,2.0792,32.8599,52.0833,48
+trigo,ETS amortecido,37.7219,27.3962,2.0708,32.6849,54.1667,48
+trigo,Tendência 30 dias,41.401,30.7221,2.3262,35.988,37.5,48
+trigo,Ingênuo,41.0901,28.3612,2.1319,33.9341,,48

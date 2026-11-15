@@ -1,0 +1,11 @@
+cultura,comparacao,n_origens,dif_media_perda,DM,DM_Harvey,p_valor,menor_perda_media,melhor_5pct
+arroz,LSTM ensemble × SARIMA,48,-4.4785,-1.5826,-1.4341,0.1582,LSTM ensemble,sem diferença significativa
+arroz,LSTM ensemble × SARIMAX (exógena 30 dias atrasada),48,-4.4687,-1.5811,-1.4328,0.1585,LSTM ensemble,sem diferença significativa
+arroz,LSTM ensemble × ETS amortecido,48,-6.62,-1.8636,-1.6888,0.0979,LSTM ensemble,sem diferença significativa
+arroz,LSTM ensemble × Tendência 30 dias,48,-17.4415,-2.1319,-1.9319,0.0594,LSTM ensemble,sem diferença significativa
+arroz,LSTM ensemble × Ingênuo,48,-7.5308,-1.2327,-1.1171,0.2696,LSTM ensemble,sem diferença significativa
+trigo,LSTM ensemble × SARIMA,48,-643.1044,-2.0652,-1.8714,0.0675,LSTM ensemble,sem diferença significativa
+trigo,LSTM ensemble × SARIMAX (exógena 30 dias atrasada),48,-642.2178,-2.0689,-1.8748,0.067,LSTM ensemble,sem diferença significativa
+trigo,LSTM ensemble × ETS amortecido,48,-516.2047,-2.5185,-2.2823,0.027,LSTM ensemble,LSTM ensemble
+trigo,LSTM ensemble × Tendência 30 dias,48,-807.3116,-1.9986,-1.8111,0.0765,LSTM ensemble,sem diferença significativa
+trigo,LSTM ensemble × Ingênuo,48,-781.6631,-1.9167,-1.7369,0.089,LSTM ensemble,sem diferença significativa
