@@ -1,0 +1,6 @@
+modelo,RMSE,MAE,MAPE,% origens melhor que ingênuo
+ETS amortecido,40.4046,26.2536,2.1083,64.5833
+Ingênuo,43.2032,29.0408,2.3187,0.0
+LSTM ensemble,33.4875,22.0352,1.729,68.75
+LSTM semente 0 (sozinha),34.4263,22.7514,1.7846,68.75
+Tendência 30 dias,42.6688,29.7745,2.3505,54.1667
