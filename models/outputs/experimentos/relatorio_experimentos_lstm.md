@@ -150,7 +150,13 @@ Mas as configurações sem Dropout aumentaram muito a variação.
 
 Calculado por `models/experimentos/erro_por_horizonte.py` a partir das previsões do *rolling origin* (sem retreinar): RMSE dos dias 1 a *h*
 de cada origem (LSTM = média de 5 sementes por origem), em média nas 6 origens; desvio entre origens entre parênteses. Os valores de 30 dias
-reproduzem `rolling_origin/resumo_rolling_origin.csv`. Arquivos: `rolling_origin/metricas_por_horizonte.csv` e `rolling_origin/erro_por_horizonte.png`.
+reproduzem `rolling_origin/resumo_rolling_origin.csv`. Arquivos: `rolling_origin/metricas_por_horizonte.csv` (inclui também o RMSE relativo ao
+ingênuo, com média e desvio entre as origens) e `rolling_origin/erro_por_horizonte.png`.
+
+> **Número de sementes da LSTM.** O teste oficial de 30 dias (01/02 a 02/03/2026, `lstm_sementes.ipynb`) usa a média de **10 sementes**
+> (42 e 1 a 9), assim como as Etapas 1 e 3 deste relatório. O *rolling origin* (`rolling_origin.py`) e a Etapa 2 usam **5 sementes**
+> (42 e 1 a 4), por restrição de tempo de processamento. Por isso, na origem de 31/01/2026, a LSTM do *rolling origin* (média de 5 sementes)
+> não coincide com a métrica oficial (média de 10).
 
 **Arroz** (R\$/saca)
 
@@ -158,7 +164,7 @@ reproduzem `rolling_origin/resumo_rolling_origin.csv`. Arquivos: `rolling_origin
 |---|---|---|---|
 | SARIMA | 0,33 (0,22) | 0,73 (0,60) | 1,25 (0,79) |
 | SARIMAX | 0,33 (0,22) | 0,73 (0,60) | 1,24 (0,79) |
-| LSTM (5 sementes) | 0,90 (0,59) | 1,83 (1,49) | 3,10 (2,39) |
+| LSTM (média de 5 sementes) | 0,90 (0,59) | 1,83 (1,49) | 3,10 (2,39) |
 | Ingênuo | 0,55 (0,44) | 1,06 (1,02) | 1,63 (1,31) |
 | *Origens em que a LSTM bateu o SARIMAX* | 0 de 6 | 1 de 6 | 2 de 6 |
 | *Origens em que o SARIMAX bateu o Ingênuo* | 5 de 6 | 4 de 6 | 3 de 6 |
@@ -170,7 +176,7 @@ reproduzem `rolling_origin/resumo_rolling_origin.csv`. Arquivos: `rolling_origin
 |---|---|---|---|
 | SARIMA | 9,52 (6,72) | 15,82 (16,36) | 26,54 (30,77) |
 | SARIMAX | 9,94 (6,76) | 15,94 (16,25) | 25,74 (30,96) |
-| LSTM (5 sementes) | 9,44 (4,52) | 14,81 (9,14) | 25,67 (16,15) |
+| LSTM (média de 5 sementes) | 9,44 (4,52) | 14,81 (9,14) | 25,67 (16,15) |
 | Ingênuo | 9,98 (8,16) | 18,07 (17,71) | 29,88 (32,25) |
 | *Origens em que a LSTM bateu o SARIMAX* | 3 de 6 | 3 de 6 | 3 de 6 |
 | *Origens em que o SARIMAX bateu o Ingênuo* | 3 de 6 | 5 de 6 | 5 de 6 |
@@ -180,6 +186,10 @@ reproduzem `rolling_origin/resumo_rolling_origin.csv`. Arquivos: `rolling_origin
 melhores, o ingênuo vem em seguida e a LSTM é a pior — já na primeira semana ela erra quase três vezes mais que o SARIMAX (0,90 contra 0,33) e
 não o supera em nenhuma origem; a vantagem dos modelos estatísticos sobre o ingênuo é maior no curto prazo (5 de 6 origens até 7 dias) e se
 reduz até 30 dias (3 de 6). No **trigo**, os quatro modelos ficam muito próximos na primeira semana (9,4 a 10,0 R\$/t), e o ganho sobre o
-ingênuo aparece a partir de 15 dias; a LSTM tem o menor RMSE médio e o menor desvio entre origens em todos os horizontes, mas supera o SARIMAX
-em apenas 3 das 6 origens, o que configura um **empate** e não uma vantagem consistente. O resultado confirma a conclusão da avaliação em
+ingênuo aparece a partir de 15 dias. A LSTM tem o menor RMSE médio e a menor dispersão **absoluta** do RMSE entre as origens (desvio de 4,52,
+9,14 e 16,15 R\$/t em 7, 15 e 30 dias), mas o desempenho **relativo** ao ingênuo mais irregular: o desvio do RMSE relativo entre as origens é
+de 0,77, 0,54 e 0,89 na LSTM, contra 0,43, 0,13 e 0,28 no SARIMAX (em 30 dias, 0,89 contra 0,28, como em `resumo_rolling_origin.csv`), e a
+média desse RMSE relativo fica acima de 1 em todos os horizontes na LSTM (1,32, 1,08 e 1,26) e abaixo de 1 no SARIMAX a partir de 15 dias
+(0,90 e 0,84). A menor dispersão absoluta vem de a LSTM errar menos na origem de outubro/2025, de queda forte, que domina os valores em R\$/t.
+Como a LSTM supera o SARIMAX em apenas 3 das 6 origens, a conclusão é de **empate**, sem vantagem consistente. O resultado confirma a conclusão da avaliação em
 várias origens: o SARIMAX é o modelo mais confiável nas duas culturas, e a LSTM só é competitiva no trigo.

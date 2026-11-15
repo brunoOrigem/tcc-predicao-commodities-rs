@@ -58,3 +58,5 @@ Abre o Jupyter em <http://localhost:8888> com o projeto montado em `/app`. Sem D
 - **Experimentos** — `models/outputs/experimentos/`: `relatorio_experimentos_lstm.md` (resumo e tabelas), `etapa1/` (arquitetura),
   `etapa2/` (variáveis), `etapa3/` (previsão direta) e `rolling_origin/` (avaliação em 6 origens, incluindo o erro por horizonte em
   `metricas_por_horizonte.csv` e `erro_por_horizonte.png`).
+- **Sementes da LSTM** — teste oficial de 30 dias (`lstm_sementes.ipynb`): 10 (42 e 1 a 9); *rolling origin*: 5 (42 e 1 a 4);
+  experimentos: Etapa 1 = 10, Etapa 2 = 5 e Etapa 3 = 10.

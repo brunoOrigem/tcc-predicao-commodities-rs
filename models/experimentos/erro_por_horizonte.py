@@ -69,11 +69,13 @@ def resumo_por_horizonte(prev):
             o = por_origem.query("cultura == @cultura").pivot(index="origem", columns="modelo", values="RMSE")
             for modelo in MODELOS:
                 g = por_origem.query("cultura == @cultura and modelo == @modelo")
+                relativo = o[modelo] / o["Ingênuo"]   # RMSE do modelo ÷ RMSE do ingênuo na mesma origem e horizonte
                 linhas.append({
                     "cultura": cultura, "modelo": modelo, "horizonte": h,
                     "RMSE_medio": g["RMSE"].mean(), "RMSE_desvio": g["RMSE"].std(),
+                    "RMSE_relativo_medio": relativo.mean(), "RMSE_relativo_desvio": relativo.std(),
                     "MAE_medio": g["MAE"].mean(), "MAPE_medio": g["MAPE"].mean(),
-                    "origens_LSTM_menor_SARIMAX": int((o["LSTM"] < o["SARIMAX"]).sum()),
+                    "origens_LSTM_menor_SARIMAX": int((o["LSTM"] < o["SARIMAX"]).sum()) if modelo == "LSTM" else np.nan,
                     "origens_menor_ingenuo": int((o[modelo] < o["Ingênuo"]).sum()) if modelo != "Ingênuo" else np.nan,
                     "n_origens": len(g),
                 })
@@ -139,7 +141,7 @@ def tabela_markdown(resumo):
         partes.append("|---|---|---|---|")
         for modelo in MODELOS:
             celulas = [f"{fmt(r.loc[(modelo, h), 'RMSE_medio'])} ({fmt(r.loc[(modelo, h), 'RMSE_desvio'])})" for h in HORIZONTES]
-            partes.append(f"| {modelo if modelo != 'LSTM' else 'LSTM (5 sementes)'} | " + " | ".join(celulas) + " |")
+            partes.append(f"| {modelo if modelo != 'LSTM' else 'LSTM (média de 5 sementes)'} | " + " | ".join(celulas) + " |")
         partes.append("| *Origens em que a LSTM bateu o SARIMAX* | " +
                       " | ".join(f"{int(r.loc[('LSTM', h), 'origens_LSTM_menor_SARIMAX'])} de 6" for h in HORIZONTES) + " |")
         for modelo in ["SARIMA", "SARIMAX", "LSTM"]:
