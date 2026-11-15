@@ -38,9 +38,10 @@ Coloque os arquivos brutos em `data/raw/` (`clima/<praça>/`, `commodities/`, `m
 | 5 | Dataset final | `python src/features/build_features.py` |
 | 6 | Modelos | notebooks em `models/`: `sarima_*` → `sarimax_*` → `lstm_*` → `lstm_sementes` |
 | 7 | Várias origens | `python models/experimentos/rolling_origin.py` e depois `models/rolling_origin.ipynb` |
-| 8 | Experimentos da LSTM | `bash models/experimentos/rodar_experimentos.sh` (etapas 1 a 3; pode ser retomado) |
+| 8 | Erro por horizonte (7, 15 e 30 dias) | `python models/experimentos/erro_por_horizonte.py` (só lê as previsões do passo 7) |
+| 9 | Experimentos da LSTM | `bash models/experimentos/rodar_experimentos.sh` (etapas 1 a 3; pode ser retomado) |
 
-Os passos 7 e 8 levam horas e retomam de onde pararam se forem interrompidos.
+Os passos 7 e 9 levam horas e retomam de onde pararam se forem interrompidos.
 
 ## Ambiente com Docker
 
@@ -55,4 +56,5 @@ Abre o Jupyter em <http://localhost:8888> com o projeto montado em `/app`. Sem D
 - **Oficiais** — `models/outputs/`: métricas (`metricas_sarima_*`, `metricas_sarimax_*`, `metricas_lstm_*` = média de 10 sementes),
   previsões e gráficos de cada modelo.
 - **Experimentos** — `models/outputs/experimentos/`: `relatorio_experimentos_lstm.md` (resumo e tabelas), `etapa1/` (arquitetura),
-  `etapa2/` (variáveis), `etapa3/` (previsão direta) e `rolling_origin/` (avaliação em 6 origens).
+  `etapa2/` (variáveis), `etapa3/` (previsão direta) e `rolling_origin/` (avaliação em 6 origens, incluindo o erro por horizonte em
+  `metricas_por_horizonte.csv` e `erro_por_horizonte.png`).

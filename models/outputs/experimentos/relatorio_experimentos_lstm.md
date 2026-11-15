@@ -143,3 +143,43 @@ Mas as configurações sem Dropout aumentaram muito a variação.
   repetidas foram removidas, e o código passou a ignorar duplicatas. A Etapa 3 iniciada nessa situação usou a configuração errada (A) e foi
   descartada e refeita com a configuração correta (b no arroz, c no trigo).
 - A escolha da configuração da Etapa 3 seguiu a regra pedida (menor RMSE médio nas 5 sementes da Etapa 2): arroz — b (0,651); trigo — c (14,98).
+
+---
+
+## 6. Erro por horizonte (avaliação em 6 origens)
+
+Calculado por `models/experimentos/erro_por_horizonte.py` a partir das previsões do *rolling origin* (sem retreinar): RMSE dos dias 1 a *h*
+de cada origem (LSTM = média de 5 sementes por origem), em média nas 6 origens; desvio entre origens entre parênteses. Os valores de 30 dias
+reproduzem `rolling_origin/resumo_rolling_origin.csv`. Arquivos: `rolling_origin/metricas_por_horizonte.csv` e `rolling_origin/erro_por_horizonte.png`.
+
+**Arroz** (R\$/saca)
+
+| Modelo | Até 7 dias | Até 15 dias | Até 30 dias |
+|---|---|---|---|
+| SARIMA | 0,33 (0,22) | 0,73 (0,60) | 1,25 (0,79) |
+| SARIMAX | 0,33 (0,22) | 0,73 (0,60) | 1,24 (0,79) |
+| LSTM (5 sementes) | 0,90 (0,59) | 1,83 (1,49) | 3,10 (2,39) |
+| Ingênuo | 0,55 (0,44) | 1,06 (1,02) | 1,63 (1,31) |
+| *Origens em que a LSTM bateu o SARIMAX* | 0 de 6 | 1 de 6 | 2 de 6 |
+| *Origens em que o SARIMAX bateu o Ingênuo* | 5 de 6 | 4 de 6 | 3 de 6 |
+| *Origens em que a LSTM bateu o Ingênuo* | 0 de 6 | 1 de 6 | 1 de 6 |
+
+**Trigo** (R\$/t)
+
+| Modelo | Até 7 dias | Até 15 dias | Até 30 dias |
+|---|---|---|---|
+| SARIMA | 9,52 (6,72) | 15,82 (16,36) | 26,54 (30,77) |
+| SARIMAX | 9,94 (6,76) | 15,94 (16,25) | 25,74 (30,96) |
+| LSTM (5 sementes) | 9,44 (4,52) | 14,81 (9,14) | 25,67 (16,15) |
+| Ingênuo | 9,98 (8,16) | 18,07 (17,71) | 29,88 (32,25) |
+| *Origens em que a LSTM bateu o SARIMAX* | 3 de 6 | 3 de 6 | 3 de 6 |
+| *Origens em que o SARIMAX bateu o Ingênuo* | 3 de 6 | 5 de 6 | 5 de 6 |
+| *Origens em que a LSTM bateu o Ingênuo* | 3 de 6 | 3 de 6 | 3 de 6 |
+
+**Interpretação.** No **arroz**, a ordem dos modelos é a mesma em todos os horizontes: SARIMA e SARIMAX (praticamente idênticos) são os
+melhores, o ingênuo vem em seguida e a LSTM é a pior — já na primeira semana ela erra quase três vezes mais que o SARIMAX (0,90 contra 0,33) e
+não o supera em nenhuma origem; a vantagem dos modelos estatísticos sobre o ingênuo é maior no curto prazo (5 de 6 origens até 7 dias) e se
+reduz até 30 dias (3 de 6). No **trigo**, os quatro modelos ficam muito próximos na primeira semana (9,4 a 10,0 R\$/t), e o ganho sobre o
+ingênuo aparece a partir de 15 dias; a LSTM tem o menor RMSE médio e o menor desvio entre origens em todos os horizontes, mas supera o SARIMAX
+em apenas 3 das 6 origens, o que configura um **empate** e não uma vantagem consistente. O resultado confirma a conclusão da avaliação em
+várias origens: o SARIMAX é o modelo mais confiável nas duas culturas, e a LSTM só é competitiva no trigo.
