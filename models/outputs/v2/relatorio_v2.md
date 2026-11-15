@@ -182,5 +182,5 @@ significativa a 5% contra o **ETS no trigo** (p = 0,027). Contra o SARIMA, p = 0
 maior no trigo (−24% contra o SARIMA, contra −17% em 2025) do que no arroz (−10%, contra −5%). Como em 2025, a vantagem vem de erros menores
 nas origens difíceis, não de vencer mais vezes (a LSTM supera o ingênuo em 56% das origens, perto do SARIMA), e a significância estatística
 continua fraca com 48 origens sobrepostas. A conclusão mais defensável para a monografia é: **a LSTM v2 é consistentemente a de menor erro
-médio nos dois anos e nas duas culturas, com evidência estatística sugestiva (p entre 0,03 e 0,16 contra os estatísticos), mas não
-conclusiva a 5%; no arroz, em particular, ela é equivalente ao SARIMA.**
+médio nos dois anos e nas duas culturas, com evidência estatística sugestiva no trigo (p entre 0,03 e 0,13 contra os estatísticos nos dois anos), mas não
+conclusiva a 5%; no arroz, a evidência é fraca (p entre 0,10 e 0,16 em 2024 e entre 0,36 e 0,54 em 2025), e ela deve ser tratada como equivalente ao SARIMA.**
