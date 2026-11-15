@@ -1,0 +1,3 @@
+cultura,modelo,convergiu_bt,convergiu_oficial,segundos,segundos_backtest,parametros_bt
+arroz,SARIMA,True,True,27.0,19.5,ar.L1 = 0.9457; ma.L1 = -0.8701; ar.S.L7 = 0.6277; ma.S.L7 = -0.3756; sigma2 = 0.0800
+arroz,SARIMAX (exógena com 30 dias de atraso),False,True,28.4,18.9,precipitacao_lag_30 = -0.0001; ar.L1 = 0.9457; ma.L1 = -0.8701; ar.S.L7 = 0.6279; ma.S.L7 = -0.3758; sigma2 = 0.0800
