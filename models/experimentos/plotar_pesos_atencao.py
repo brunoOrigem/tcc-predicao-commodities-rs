@@ -17,7 +17,7 @@ Pipeline (o mesmo do experimento original, para reproduzir os mesmos pesos):
     7. Plota a média dos pesos ao longo dos 30 passos.
 
 Uso (da raiz do projeto):
-    python src/models/plotar_pesos_atencao.py
+    python models/experimentos/plotar_pesos_atencao.py
 """
 
 import os

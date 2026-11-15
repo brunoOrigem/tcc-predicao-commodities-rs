@@ -13,3 +13,6 @@ __pycache__/
 # Experimentos da LSTM: CSVs parciais (checkpoint de cada processo) e logs de execução
 models/outputs/experimentos/**/*_parcial_*.csv
 models/outputs/experimentos/**/*_log_*.txt
+
+# Material de apoio pessoal (não versionado)
+series-temporais-Bruno.pdf

@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 import pandas as pd
 
-# Definição dinâmica de caminhos a partir da raiz do projeto (TCC/)
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Definição dinâmica de caminhos a partir da raiz do projeto (TCC/): src/data/ -> raiz (parents[2])
+BASE_DIR = Path(__file__).resolve().parents[2]
 RAW_CLIMA_DIR = BASE_DIR / 'data' / 'raw' / 'clima'
 INTERIM_DIR = BASE_DIR / 'data' / 'interim'
 

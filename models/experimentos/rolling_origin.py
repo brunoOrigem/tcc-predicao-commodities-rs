@@ -14,7 +14,7 @@ Saídas (em models/outputs/experimentos/rolling_origin/):
 O script retoma de onde parou: ajustes já gravados são pulados. A origem 31/01/2026 é processada primeiro
 e precisa reproduzir os resultados oficiais dos notebooks; caso contrário, a execução é interrompida.
 
-Uso:  python src/models/rolling_origin.py
+Uso (na pasta do TCC):  python models/experimentos/rolling_origin.py
 """
 import gc
 import os
