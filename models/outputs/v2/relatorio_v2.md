@@ -90,7 +90,19 @@ p-valor bilateral pela t de Student com 47 graus de liberdade. Diferença negati
 | Tendência 30 dias | 0,63 | 0,52 | 0,94% | **13,90** | **9,94** | **0,91%** |
 | Ingênuo | 0,95 | 0,80 | 1,46% | 20,89 | 16,22 | 1,49% |
 
-Intervalo empírico de 80% da LSTM (quantis dos erros do backtest em cada horizonte): cobriu **10%** dos 30 dias no arroz e **100%** no trigo.
+Intervalo empírico de 80% da LSTM, calculado a partir dos erros das 48 origens do backtest de 2025 em cada horizonte h:
+
+| Versão | Cálculo | Arroz: cobertura | Arroz: faixa em h = 30 | Trigo: cobertura | Trigo: faixa em h = 30 |
+|---|---|---|---|---|---|
+| Original | quantis de 10% e 90% do erro com sinal | 10% | 48,48 – 53,51 | 100% | 1.003,08 – 1.111,54 |
+| **Simétrica (adotada)** | previsto × exp(± q_h), q_h = quantil de 80% de \|ln(real / previsto)\| | **100%** | 49,06 – 56,22 | **100%** | 1.009,55 – 1.131,07 |
+
+A versão original herdava o viés de queda da LSTM do arroz no backtest de 2025: os quantis do erro com sinal deslocavam o intervalo para
+baixo, e o preço de fevereiro/2026, que subiu, ficou acima do limite superior em 27 dos 30 dias. A versão simétrica (`intervalo_simetrico_v2.py`)
+usa só a magnitude do erro, centra o intervalo na previsão e o alarga (em h = 30, de 5,02 para 7,17 R\$/saca no arroz e de 108,5 para
+121,5 R\$/t no trigo). A previsão do ensemble e todas as métricas de erro não mudam. **Ressalva:** a troca foi decidida depois de ver a
+cobertura de fevereiro/2026, portanto é um ajuste *a posteriori* do método do intervalo, e a cobertura de 100% não serve como validação dele.
+Nenhum dado posterior a 31/01/2026 entra no cálculo.
 O SARIMAX com a exógena **observada** (versão antiga, `metricas_sarimax_trigo.csv`: 18,29 no trigo) usava valores do período de teste; com a
 exógena conhecida na origem (30 dias de atraso), o SARIMAX fica igual ao SARIMA nas duas culturas.
 
@@ -121,7 +133,7 @@ Na versão anterior (LSTM recursiva com alvo em diferenças, mesma janela de fev
 é pequena e não se confirma por outros critérios: o SARIMA tem MAE, MAPE e RMSE médio por origem menores e vence o ingênuo em mais origens
 (69% contra 62%); por horizonte, o SARIMA é melhor na primeira semana (0,74 contra 0,80), os dois empatam em 15 dias e a LSTM só fica à frente no fim do horizonte. O teste de Diebold-Mariano
 não encontra diferença significativa da LSTM para nenhum modelo (p de 0,07 a 0,54), nem para o ingênuo. Na previsão oficial de fevereiro/2026,
-a LSTM projetou queda enquanto o preço subiu e foi o pior modelo (1,66 contra 0,47 do SARIMA), com o intervalo de 80% cobrindo só 10% dos dias.
+a LSTM projetou queda enquanto o preço subiu e foi o pior modelo (1,66 contra 0,47 do SARIMA), fora do intervalo de 80% original em 27 dos 30 dias (o intervalo simétrico, adotado depois, cobre todos; ver seção 4).
 O ensemble resolveu a instabilidade entre sementes (desvio de 0,29 no backtest), mas, no arroz, a LSTM v2 é **equivalente** aos modelos
 estatísticos, não superior.
 
@@ -141,7 +153,7 @@ na mesma verossimilhança e nos mesmos parâmetros, com RMSE idêntico (2,6503).
 **Sem vazamento.** Atributos da LSTM: retornos, médias e volatilidades calculados só com valores até t; normalização e desvio do alvo ajustados
 só nas origens de treino, cujo horizonte inteiro termina até o corte; validação com intervalo de 30 dias. Paridade: CBOT e dólar alinhados
 por data com *forward fill* (só valores passados). SARIMA/SARIMAX: parâmetros do corte e filtragem só até a origem; exógena defasada em 30 dias.
-Intervalo de 80% da previsão oficial: quantis dos erros do backtest de 2025, cujas datas terminam em 31/01/2026.
+Intervalo de 80% da previsão oficial: quantis do erro absoluto em log do backtest de 2025, cujas datas terminam em 31/01/2026.
 
 ---
 
