@@ -2,32 +2,53 @@
 
 **TCC — Sistemas de Informação | PUCRS** · Bruno Origem Noronha
 
-Previsão do preço diário do **arroz** (R$/saca de 50 kg) e do **trigo** (R$/t) no Rio Grande do Sul para os **próximos 30 dias**, comparando
-modelos estatísticos (**SARIMA** e **SARIMAX**) com uma rede neural recorrente (**LSTM**). Os modelos são treinados até 31/01/2026 e avaliados
-de 01/02 a 02/03/2026 em horizonte fechado, sem ver nenhum preço do período de teste. Variáveis explicativas: câmbio, IPCA, Selic, clima
-das praças produtoras e, no trigo, a paridade de importação (CBOT × dólar).
+Previsão do preço diário do **arroz** (R$/saca de 50 kg) e do **trigo** (R$/t) no Rio Grande do Sul para os **próximos 30 dias**,
+comparando modelos estatísticos (**SARIMA** e **SARIMAX**) com uma rede neural recorrente (**LSTM**), além de três referências
+simples (**ETS amortecido**, **tendência de 30 dias** e **ingênuo**).
+
+O resultado principal vem de um **backtest com origem móvel**: os modelos são ajustados uma única vez até 31/01 e fazem
+48 previsões semanais de 30 dias ao longo do ano seguinte, usando apenas informações conhecidas em cada data. O backtest foi
+feito em **2025** (ajuste até 31/01/2025) e repetido em **2024** (ajuste até 31/01/2024). Uma previsão de **01/02 a 02/03/2026**
+(ajuste até 31/01/2026) é usada como estudo de caso.
+
+O trabalho tem duas versões da LSTM:
+
+- **Primeira versão** (`lstm_arroz.ipynb`, `lstm_trigo.ipynb`, `lstm_sementes.ipynb`): previsão recursiva com variáveis em nível,
+  incluindo IPCA e Selic, avaliada só em fevereiro de 2026. Os testes dessa versão estão no Apêndice A do TCC.
+- **Versão revisada (v2, resultado principal)** (`lstm_arroz_v2.ipynb`, `lstm_trigo_v2.ipynb`): previsão direta dos 30 dias,
+  variáveis estacionárias (retornos do preço, do dólar e, no trigo, da paridade de importação; chuva acumulada; sazonalidade),
+  ensemble de 10 sementes. **Não usa IPCA nem Selic.**
+
+O SARIMAX usa como variável exógena a chuva no arroz e a paridade de importação (CBOT × dólar) no trigo, com 30 dias de atraso.
 
 ## Estrutura
 
 ```
-data/                     dados (não versionados): raw/ → interim/ → processed/
+data/                       dados (não versionados): raw/ → interim/ → processed/
 src/
-├── data/                 coleta e limpeza (clima, preços, dólar, IPCA, Selic, CBOT)
-└── features/             build_features.py: dataset final de cada cultura
-notebooks/                análise exploratória (arroz e trigo)
+├── data/                   coleta e limpeza (clima, preços, dólar, IPCA, Selic, CBOT)
+└── features/               build_features.py: dataset final de cada cultura
+notebooks/                  análise exploratória (arroz e trigo)
 models/
-├── sarima_*.ipynb        SARIMA de cada cultura
-├── sarimax_*.ipynb       SARIMAX com variáveis exógenas
-├── lstm_*.ipynb          LSTM em diferenças com previsão recursiva de 30 dias
-├── lstm_sementes.ipynb   LSTM com 10 sementes (métrica oficial = média)
-├── rolling_origin.ipynb  avaliação em 6 origens de previsão
-├── experimentos/         scripts dos experimentos (rolling origin, arquitetura/variáveis da LSTM, pesos de atenção)
-└── outputs/              resultados (ver abaixo)
+├── sarima_*.ipynb          SARIMA de cada cultura (escolha da ordem)
+├── sarimax_*.ipynb         SARIMAX com variáveis exógenas
+├── lstm_*.ipynb            LSTM — primeira versão
+├── lstm_sementes.ipynb     primeira versão com 10 sementes
+├── rolling_origin.ipynb    primeira versão em 6 origens bimestrais
+├── lstm_*_v2.ipynb         LSTM revisada (v2): backtest de 2025 e previsão de fev/2026
+├── backtest_estatisticos_v2.py   SARIMA e SARIMAX no mesmo backtest da v2
+├── comparacao_v2.py        métricas do backtest de 2025 e de fev/2026 (Tabelas 7.1 e 7.4)
+├── intervalo_simetrico_v2.py     intervalo de 80% da previsão de fev/2026
+├── backtest_2024_v2.py     repete o backtest em 2024 (Tabela 7.2)
+├── consistencia_v2.py      RMSE só nos dias úteis e origens em que a LSTM errou menos (Tabela 7.3)
+├── experimentos/           scripts dos testes da primeira versão
+└── outputs/                resultados (ver abaixo)
 ```
 
 ## Ordem de execução
 
-Coloque os arquivos brutos em `data/raw/` (`clima/<praça>/`, `commodities/`, `macroeconomia/`) e rode, a partir da raiz do projeto:
+Coloque os arquivos brutos em `data/raw/` (`clima/<praça>/`, `commodities/`, `macroeconomia/`). As fontes e os links de acesso
+estão no Apêndice B do TCC. Rode, a partir da raiz do projeto:
 
 | # | Etapa | Comando |
 |---|---|---|
@@ -36,12 +57,19 @@ Coloque os arquivos brutos em `data/raw/` (`clima/<praça>/`, `commodities/`, `m
 | 3 | Preços (CEPEA) | `python src/data/limpeza_commodities.py` e `python src/data/limpeza_trigo.py` |
 | 4 | Macroeconomia e CBOT | `python src/data/make_dolar.py`, `make_ipca.py`, `make_selic.py` e `make_cbot_trigo.py` |
 | 5 | Dataset final | `python src/features/build_features.py` |
-| 6 | Modelos | notebooks em `models/`: `sarima_*` → `sarimax_*` → `lstm_*` → `lstm_sementes` |
-| 7 | Várias origens | `python models/experimentos/rolling_origin.py` e depois `models/rolling_origin.ipynb` |
-| 8 | Erro por horizonte (7, 15 e 30 dias) | `python models/experimentos/erro_por_horizonte.py` (só lê as previsões do passo 7) |
-| 9 | Experimentos da LSTM | `bash models/experimentos/rodar_experimentos.sh` (etapas 1 a 3; pode ser retomado) |
+| 6 | Modelos estatísticos | notebooks `models/sarima_*` e `models/sarimax_*` |
+| 7 | LSTM revisada | notebooks `models/lstm_arroz_v2.ipynb` e `models/lstm_trigo_v2.ipynb` |
+| 8 | SARIMA e SARIMAX no backtest | `python models/backtest_estatisticos_v2.py` |
+| 9 | Comparação 2025 e fev/2026 | `python models/comparacao_v2.py` e depois `python models/intervalo_simetrico_v2.py` |
+| 10 | Backtest de 2024 | `python models/backtest_2024_v2.py` |
+| 11 | Consistência (Tabela 7.3) | `python models/consistencia_v2.py` |
 
-Os passos 7 e 9 levam horas e retomam de onde pararam se forem interrompidos.
+Primeira versão da LSTM (opcional, Apêndice A): notebooks `lstm_*` → `lstm_sementes`, depois
+`python models/experimentos/rolling_origin.py`, `models/rolling_origin.ipynb` e
+`bash models/experimentos/rodar_experimentos.sh` (etapas 1 a 3). Esses passos levam horas e retomam de onde pararam.
+
+Os scripts de comparação também geram arquivos `diebold_mariano_*.csv`. O teste de Diebold-Mariano foi retirado da versão final
+do TCC, a pedido da banca, e esses arquivos não são usados no texto.
 
 ## Ambiente com Docker
 
@@ -53,10 +81,13 @@ Abre o Jupyter em <http://localhost:8888> com o projeto montado em `/app`. Sem D
 
 ## Resultados
 
-- **Oficiais** — `models/outputs/`: métricas (`metricas_sarima_*`, `metricas_sarimax_*`, `metricas_lstm_*` = média de 10 sementes),
-  previsões e gráficos de cada modelo.
-- **Experimentos** — `models/outputs/experimentos/`: `relatorio_experimentos_lstm.md` (resumo e tabelas), `etapa1/` (arquitetura),
-  `etapa2/` (variáveis), `etapa3/` (previsão direta) e `rolling_origin/` (avaliação em 6 origens, incluindo o erro por horizonte em
-  `metricas_por_horizonte.csv` e `erro_por_horizonte.png`).
-- **Sementes da LSTM** — teste oficial de 30 dias (`lstm_sementes.ipynb`): 10 (42 e 1 a 9); *rolling origin*: 5 (42 e 1 a 4);
-  experimentos: Etapa 1 = 10, Etapa 2 = 5 e Etapa 3 = 10.
+- **Versão revisada (resultado principal)** — `models/outputs/v2/`:
+  - `backtest_*.csv` e `backtest_estatisticos_*.csv`: previsões de cada modelo em cada origem do backtest de 2025;
+  - `metricas_backtest_v2.csv` e `metricas_horizonte_v2.csv`: métricas de 2025 (Tabela 7.1);
+  - `oficial_*.csv` e `metricas_fev2026_v2.csv`: previsão de fevereiro de 2026 (Tabela 7.4);
+  - `consistencia_v2.csv`: RMSE só nos dias úteis e contagem de origens (Tabela 7.3);
+  - `relatorio_v2.md`: relatório da versão revisada;
+  - `bt2024/`: os mesmos arquivos para o backtest de 2024 (Tabela 7.2).
+- **Primeira versão** — `models/outputs/`: métricas, previsões e gráficos de cada modelo (média de 10 sementes).
+- **Testes da primeira versão** — `models/outputs/experimentos/`: `relatorio_experimentos_lstm.md`, `etapa1/` (arquitetura),
+  `etapa2/` (variáveis), `etapa3/` (previsão direta) e `rolling_origin/` (6 origens bimestrais).
